@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NOWHERE</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101c21;color:#eaf2e7;font:14px system-ui,sans-serif}
+#world{height:clamp(320px,65vh,760px);position:relative;overflow:hidden;outline:none;touch-action:none}
+#world:focus-visible{outline:2px solid #e9e8a5;outline-offset:-2px}canvas{display:block;width:100%;height:100%}
+header{position:absolute;top:18px;left:18px;pointer-events:none;text-shadow:0 2px 8px #172023}h1{font-size:24px;letter-spacing:.24em;margin:0}p{margin:5px 0}
+#status{position:absolute;bottom:12px;left:12px;background:#101c21c9;padding:8px;border-radius:6px;pointer-events:none}
+nav{display:flex;gap:5px;flex-wrap:wrap;padding:10px}button{font:inherit;background:#253b3e;color:#fff;border:1px solid #54716d;border-radius:6px;padding:9px 12px;touch-action:none}button:focus-visible{outline:2px solid #e9e8a5}
+</style></head><body>
+<section id="world" tabindex="0" aria-label="NOWHERE 3D world">
+<header><h1>NOWHERE</h1><p>Beyond the known web.</p></header>
+<div id="status" role="status">Connecting to the AI host...</div>
+</section>
+<nav aria-label="Movement controls">
+<button data-key="a" aria-label="Move left">A</button><button data-key="w" aria-label="Move forward">W</button><button data-key="s" aria-label="Move backward">S</button><button data-key="d" aria-label="Move right">D</button><button data-key="arrowleft" aria-label="Turn left">↶</button><button data-key="arrowright" aria-label="Turn right">↷</button><button id="fullscreen" disabled>Fullscreen</button>
+</nav><p style="padding:0 10px 10px">WASD to move · Arrow keys or drag to look · No AI-controlled movement</p>
+<!-- WORLD_BUNDLE --></body></html>
