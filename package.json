@@ -1,6 +1,6 @@
 {
   "name": "internetweb",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,7 +9,7 @@
   "scripts": {
     "build": "esbuild src/world.js --bundle --format=iife --minify --outfile=dist/world.js",
     "start": "node src/server.js",
-    "test": "node --test test/mcp.test.js"
+    "test": "node --test"
   },
   "dependencies": {
     "@modelcontextprotocol/ext-apps": "^1.0.1",

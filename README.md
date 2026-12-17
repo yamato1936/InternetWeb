@@ -8,7 +8,7 @@ An experiment in publishing interactive products directly inside AI hosts. NOWHE
 
 - A natural-language launch tool: `enter_nowhere`.
 - An MCP Apps UI rendered inside a compatible AI host.
-- A small voxel landscape with manual movement and camera controls.
+- A deterministic 48 × 48 voxel landscape with hills, trees, gravity, jumping, mining and creative building.
 - No public web page, no external assets, no model calls during gameplay.
 
 The server still has a network endpoint. A host must discover/install the integration first; arbitrary AI clients cannot discover this application automatically. No authentication or persistent world state is implemented yet. Do not treat the development server as AI-only access control.
@@ -18,7 +18,7 @@ The server still has a network endpoint. A host must discover/install the integr
 Requires Node.js 22+ and npm.
 
 ```sh
-npm install
+npm ci
 npm run build
 npm test
 npm start
@@ -32,16 +32,16 @@ npx @modelcontextprotocol/inspector@latest
 
 Select Streamable HTTP and connect to `http://127.0.0.1:8787/mcp`. List tools, call `enter_nowhere`, and read the returned UI resource. Use an MCP Apps-compatible host to test the interactive rendering.
 
-For ChatGPT testing, expose the port with a temporary HTTPS tunnel (e.g. `ngrok http 8787`), then add the HTTPS /mcp endpoint as a custom MCP server in ChatGPT Plugins, if your account supports it. Install/select the plugin and ask **"Take me to NOWHERE"** or **"NOWHEREに行きたい"**. The tunnel is a development endpoint, not a public game URL. Do not expose sensitive data.
+For private ChatGPT development, use an OpenAI Secure MCP Tunnel targeting the local MCP endpoint. Register the tunnel ID as a custom plugin and ask **"Take me to NOWHERE"**. Keep both server and tunnel client running. Never commit credentials. Public distribution requires separate authentication and review.
 
 ### Controls
 
-Click/tap the world to focus. WASD or on-screen buttons move, arrow keys or dragging turn the camera. Fullscreen is requested from the host when supported.
+Click/tap the world to focus. WASD or on-screen buttons move; arrow keys or dragging turn the camera. Space jumps. Aim the crosshair at a block: Q mines, E places, 1–4 selects a building material. The on-screen Mine, Place and Jump buttons also work without keyboard access. Fullscreen is requested from the host when supported. Building materials are unlimited in this creative prototype. Edits reset when the UI is reopened.
 
 ## Roadmap
 
-1. Verify launch and 3D rendering in a real AI host.
-2. Add world editing, persistent sessions and authentication.
+1. Verify the editable world and compact UI in ChatGPT.
+2. Add inventory, persistent sessions and authentication.
 3. Add an explicit discovery mechanism and test with new users.
 4. Package and submit for public distribution; support additional hosts.
 5. Extract a reusable publishing SDK and resolver if warranted.
