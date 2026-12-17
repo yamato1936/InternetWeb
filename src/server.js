@@ -9,7 +9,7 @@ const script = readFileSync(new URL("../dist/world.js", import.meta.url), "utf8"
 const html = readFileSync(new URL("./world.html", import.meta.url), "utf8").replace("<!-- WORLD_BUNDLE -->", () => "<script>" + script + "</script>");
 
 function createMcp() {
-  const server = new McpServer({ name: "InternetWeb", version: "0.2.0" });
+  const server = new McpServer({ name: "InternetWeb", version: "0.2.1" });
   registerAppResource(server, "NOWHERE", uri, {}, async () => ({
     contents: [{ uri, mimeType: RESOURCE_MIME_TYPE, text: html,
       _meta: { ui: { prefersBorder: false, csp: { connectDomains: [], resourceDomains: [] } } } }]
@@ -22,7 +22,7 @@ function createMcp() {
     _meta: { ui: { resourceUri: uri } }
   }, async () => ({
     content: [{ type: "text", text: "NOWHERE is ready. Use the embedded world to explore, mine and build manually. A host with MCP Apps UI support is required." }],
-    structuredContent: { world: "NOWHERE", version: "0.2.0" }
+    structuredContent: { world: "NOWHERE", version: "0.2.1" }
   }));
   return server;
 }

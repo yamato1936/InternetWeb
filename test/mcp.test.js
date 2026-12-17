@@ -20,11 +20,12 @@ test("MCP launch returns the embedded world, not a public website", async () => 
     const uri = tool._meta.ui.resourceUri;
     const result = await client.callTool({name:"enter_nowhere",arguments:{}});
     assert.equal(result.structuredContent.world,"NOWHERE");
-    assert.equal(result.structuredContent.version,"0.2.0");
+    assert.equal(result.structuredContent.version,"0.2.1");
     assert.equal(uri,"ui://internetweb/nowhere-v2.html");
     const resource = await client.readResource({uri});
     assert.equal(resource.contents[0].mimeType,"text/html;profile=mcp-app");
     assert.match(resource.contents[0].text,/<title>NOWHERE<\/title>/);
+    assert.match(resource.contents[0].text,/NOWHERE v0\.2\.1/);
     assert.ok(resource.contents[0].text.length>10000,"UI bundle is present");
   } finally {
     await client.close();

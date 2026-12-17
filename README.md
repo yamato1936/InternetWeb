@@ -36,7 +36,7 @@ For private ChatGPT development, use an OpenAI Secure MCP Tunnel targeting the l
 
 ### Controls
 
-Click/tap the world to focus. WASD or on-screen buttons move; arrow keys or dragging turn the camera. Space jumps. Aim the crosshair at a block: Q mines, E places, 1–4 selects a building material. The on-screen Mine, Place and Jump buttons also work without keyboard access. Fullscreen is requested from the host when supported. Building materials are unlimited in this creative prototype. Edits reset when the UI is reopened.
+Click/tap the world to focus. WASD or on-screen buttons move; arrow keys or dragging turn the camera. Space jumps. Aim the crosshair at a block: Q or a left click after focusing mines, E or a right click places, 1–4 selects a building material. The HUD reports action success or rejection. The on-screen Mine, Place and Jump buttons also work without keyboard access. Fullscreen is requested from the host when supported. Building materials are unlimited in this creative prototype. Edits reset when the UI is reopened.
 
 ## Roadmap
 
