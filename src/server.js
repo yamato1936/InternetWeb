@@ -1,12 +1,17 @@
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { registerAppResource, registerAppTool, RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 
-const uri = "ui://internetweb/nowhere-v2.html";
 const script = readFileSync(new URL("../dist/world.js", import.meta.url), "utf8").replace(/<\/script/gi, "<\\/script");
 const html = readFileSync(new URL("./world.html", import.meta.url), "utf8").replace("<!-- WORLD_BUNDLE -->", () => "<script>" + script + "</script>");
+
+// ChatGPT treats the UI resource URI as a cache key. Hash the complete HTML
+// so any change to the template or bundled code gets a new identifier.
+const buildId = createHash("sha256").update(html).digest("hex").slice(0, 16);
+const uri = `ui://internetweb/nowhere-v0.2.1-${buildId}.html`;
 
 function createMcp() {
   const server = new McpServer({ name: "InternetWeb", version: "0.2.1" });
@@ -22,7 +27,7 @@ function createMcp() {
     _meta: { ui: { resourceUri: uri } }
   }, async () => ({
     content: [{ type: "text", text: "NOWHERE is ready. Use the embedded world to explore, mine and build manually. A host with MCP Apps UI support is required." }],
-    structuredContent: { world: "NOWHERE", version: "0.2.1" }
+    structuredContent: { world: "NOWHERE", version: "0.2.1", buildId }
   }));
   return server;
 }
@@ -49,5 +54,5 @@ export function createHttpServer() {
 }
 if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
   const port = Number(process.env.PORT ?? 8787);
-  createHttpServer().listen(port, process.env.HOST ?? "127.0.0.1", () => console.log("InternetWeb MCP listening on port " + port));
+  createHttpServer().listen(port, process.env.HOST ?? "127.0.0.1", () => console.log("InternetWeb MCP listening on port " + port + "\nUI resource: " + uri));
 }
