@@ -32,6 +32,25 @@ function createMcp() {
   return server;
 }
 
+export async function handleMcpRequest(req, res, parsedBody) {
+  res.setHeader("X-Robots-Tag", "noindex, nofollow");
+  res.setHeader("Cache-Control", "no-store");
+  if (req.method !== "POST") return res.writeHead(405, { Allow: "POST" }).end();
+  // MCP requests are server-to-server. Reject unexpected browser origins.
+  const origin = req.headers.origin;
+  if (origin && origin !== "https://chatgpt.com" && origin !== "https://chat.openai.com" && origin !== "http://127.0.0.1:6274" && origin !== "http://localhost:6274") return res.writeHead(403).end();
+  const server = createMcp();
+  const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
+  res.once("close", () => { void server.close().catch(console.error); });
+  try {
+    await server.connect(transport);
+    await transport.handleRequest(req, res, parsedBody);
+  } catch (error) {
+    console.error(error);
+    if (!res.headersSent) res.writeHead(500).end();
+  }
+}
+
 export function createHttpServer() {
   return createServer(async (req, res) => {
     res.setHeader("X-Robots-Tag", "noindex, nofollow");
@@ -39,17 +58,7 @@ export function createHttpServer() {
     if (path === "/health" && req.method === "GET") return res.writeHead(200).end("ok");
     if (path === "/robots.txt" && req.method === "GET") return res.writeHead(200, {"Content-Type":"text/plain"}).end("User-agent: *\nDisallow: /\n");
     if (path !== "/mcp") return res.writeHead(404).end();
-    if (req.method !== "POST") return res.writeHead(405, { Allow: "POST" }).end();
-    const server = createMcp();
-    const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
-    res.once("close", () => { void server.close().catch(console.error); });
-    try {
-      await server.connect(transport);
-      await transport.handleRequest(req, res);
-    } catch (error) {
-      console.error(error);
-      if (!res.headersSent) res.writeHead(500).end();
-    }
+    return handleMcpRequest(req, res);
   });
 }
 if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
