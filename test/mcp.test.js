@@ -1,0 +1,31 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { createHttpServer } from "../src/server.js";
+
+test("MCP launch returns the embedded world, not a public website", async () => {
+  const http = createHttpServer();
+  await new Promise(resolve => http.listen(0,"127.0.0.1",resolve));
+  const base = new URL("http://127.0.0.1:"+http.address().port);
+  const client = new Client({name:"internetweb-test",version:"1"});
+  try {
+    const root = await fetch(base);
+    assert.equal(root.status,404);
+    assert.match(root.headers.get("x-robots-tag"),/noindex/);
+    await client.connect(new StreamableHTTPClientTransport(new URL("/mcp",base)));
+    const tools = await client.listTools();
+    const tool = tools.tools.find(t => t.name === "enter_nowhere");
+    assert.ok(tool);
+    const uri = tool._meta.ui.resourceUri;
+    const result = await client.callTool({name:"enter_nowhere",arguments:{}});
+    assert.equal(result.structuredContent.world,"NOWHERE");
+    const resource = await client.readResource({uri});
+    assert.equal(resource.contents[0].mimeType,"text/html;profile=mcp-app");
+    assert.match(resource.contents[0].text,/<title>NOWHERE<\/title>/);
+    assert.ok(resource.contents[0].text.length>10000,"UI bundle is present");
+  } finally {
+    await client.close();
+    await new Promise(resolve => http.close(resolve));
+  }
+});
