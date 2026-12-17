@@ -4,12 +4,12 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { registerAppResource, registerAppTool, RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 
-const uri = "ui://internetweb/nowhere-v1.html";
+const uri = "ui://internetweb/nowhere-v2.html";
 const script = readFileSync(new URL("../dist/world.js", import.meta.url), "utf8").replace(/<\/script/gi, "<\\/script");
 const html = readFileSync(new URL("./world.html", import.meta.url), "utf8").replace("<!-- WORLD_BUNDLE -->", () => "<script>" + script + "</script>");
 
 function createMcp() {
-  const server = new McpServer({ name: "InternetWeb", version: "0.1.0" });
+  const server = new McpServer({ name: "InternetWeb", version: "0.2.0" });
   registerAppResource(server, "NOWHERE", uri, {}, async () => ({
     contents: [{ uri, mimeType: RESOURCE_MIME_TYPE, text: html,
       _meta: { ui: { prefersBorder: false, csp: { connectDomains: [], resourceDomains: [] } } } }]
@@ -21,8 +21,8 @@ function createMcp() {
     annotations: { readOnlyHint: true, openWorldHint: false },
     _meta: { ui: { resourceUri: uri } }
   }, async () => ({
-    content: [{ type: "text", text: "NOWHERE is ready. Use the embedded world to explore manually. A host with MCP Apps UI support is required." }],
-    structuredContent: { world: "NOWHERE", version: "0.1.0" }
+    content: [{ type: "text", text: "NOWHERE is ready. Use the embedded world to explore, mine and build manually. A host with MCP Apps UI support is required." }],
+    structuredContent: { world: "NOWHERE", version: "0.2.0" }
   }));
   return server;
 }
