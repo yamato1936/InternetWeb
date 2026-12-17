@@ -1,9 +1,10 @@
 import * as THREE from "three";
 import { App } from "@modelcontextprotocol/ext-apps";
+import { gameKey, MOVE_KEYS } from "./input.js";
 import { BLOCK,MATERIALS,NAMES,EYE,generateWorld,createPlayer,stepPlayer,raycast,mine,place } from "./engine.js";
 
 const view=document.querySelector("#world"),status=document.querySelector("#status"),fullscreen=document.querySelector("#fullscreen");
-const app=new App({name:"NOWHERE",version:"0.2.0"},{availableDisplayModes:["inline","fullscreen"]});
+const app=new App({name:"NOWHERE",version:"0.2.1"},{availableDisplayModes:["inline","fullscreen"]});
 app.ontoolresult=()=>{};
 let connected=false,graphicsReady=false,hostMode="inline";
 function applyMode(mode){hostMode=mode==="fullscreen"?"fullscreen":"inline";document.body.classList.toggle("fullscreen",hostMode==="fullscreen");fullscreen.textContent=hostMode==="fullscreen"?"Exit fullscreen":"Fullscreen";}
@@ -13,6 +14,7 @@ fullscreen.addEventListener("click",async e=>{
   e.stopPropagation();
   try{const result=await app.requestDisplayMode({mode:hostMode==="fullscreen"?"inline":"fullscreen"});if(result?.mode)applyMode(result.mode);}
   catch{status.textContent="Fullscreen unavailable in this host";}
+  finally{view.focus({preventScroll:true});}
 });
 try{startWorld();graphicsReady=true;if(connected)status.textContent="Click to explore";}
 catch(error){console.error(error);status.textContent="3D graphics unavailable in this host.";}
@@ -43,7 +45,11 @@ function startWorld(){
   rebuild();
   const outline=new THREE.LineSegments(new THREE.EdgesGeometry(cube),new THREE.LineBasicMaterial({color:0xffffff}));
   outline.scale.setScalar(1.004);outline.visible=false;scene.add(outline);
-  let selected=MATERIALS[0],yaw=0,pitch=-.13,drag=null,jumpQueued=false;
+  let selected=MATERIALS[0],yaw=0,pitch=-.40,drag=null,jumpQueued=false;
+  const feedback=document.querySelector("#feedback");
+  function report(message){feedback.textContent=message;}
+  function focusGame(){view.focus({preventScroll:true});}
+  function queueJump(){jumpQueued=true;report("Jump requested");}
   const materialBar=document.querySelector("#materials");
   function select(index){
     selected=MATERIALS[index];
@@ -52,43 +58,68 @@ function startWorld(){
   MATERIALS.forEach((id,i)=>{
     const b=document.createElement("button");b.textContent=(i+1)+" "+NAMES[id];
     b.style.borderBottom="3px solid #"+colors[id].toString(16).padStart(6,"0");
-    b.addEventListener("click",()=>{select(i);view.focus({preventScroll:true});});materialBar.append(b);
+    b.addEventListener("click",()=>{select(i);report("Selected "+NAMES[selected]);focusGame();});materialBar.append(b);
   });select(0);
-  const keys=new Set(),controls=new Set(["w","a","s","d","arrowleft","arrowright","arrowup","arrowdown"," "]);
+  const keys=new Set();
   const direction=new THREE.Vector3();
   function target(){camera.getWorldDirection(direction);return raycast(world,camera.position,direction);}
   function edit(kind){
     const hit=target();
-    if(kind==="mine"?mine(world,hit):place(world,hit,player,selected))rebuild();
+    if(!hit){report("No target within 6 blocks — aim down or move closer");return;}
+    if(kind==="mine"&&hit.id===BLOCK.BEDROCK){report("Bedrock cannot be mined");return;}
+    const changed=kind==="mine"?mine(world,hit):place(world,hit,player,selected);
+    if(changed){rebuild();report(kind==="mine"?"Mined "+NAMES[hit.id]:"Placed "+NAMES[selected]);}
+    else report(kind==="place"?"Placement blocked: occupied, outside world or player overlap":"Cannot mine this block");
   }
-  document.querySelector("#mine").addEventListener("click",()=>{edit("mine");view.focus({preventScroll:true});});
-  document.querySelector("#place").addEventListener("click",()=>{edit("place");view.focus({preventScroll:true});});
-  view.addEventListener("keydown",e=>{
-    if(e.target!==view)return;
-    const k=e.key.toLowerCase();
-    if(controls.has(k)||k==="q"||k==="e"||/^[1-4]$/.test(k))e.preventDefault();
-    if(controls.has(k)){if(k===" "&&!e.repeat)jumpQueued=true;keys.add(k);}
-    if(!e.repeat){if(k==="q")edit("mine");if(k==="e")edit("place");if(/^[1-4]$/.test(k))select(Number(k)-1);}
-  });
-  window.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
+  document.querySelector("#mine").addEventListener("click",()=>{edit("mine");focusGame();});
+  document.querySelector("#place").addEventListener("click",()=>{edit("place");focusGame();});
+  document.querySelector("#jump").addEventListener("click",()=>{queueJump();focusGame();});
+  // Window capture is confined to this game's iframe. Buttons and canvas can
+  // hold focus; keyboard gameplay must not depend on the exact event target.
+  window.addEventListener("keydown",e=>{
+    const k=gameKey(e);
+    if(!k)return;
+    e.preventDefault();
+    e.stopPropagation();
+    if(MOVE_KEYS.has(k)){keys.add(k);return;}
+    if(e.repeat)return;
+    if(k===" ")queueJump();
+    else if(k==="q")edit("mine");
+    else if(k==="e")edit("place");
+    else {select(Number(k)-1);report("Selected "+NAMES[selected]);}
+  },true);
+  window.addEventListener("keyup",e=>{const k=gameKey(e);if(k&&MOVE_KEYS.has(k)){keys.delete(k);e.preventDefault();}},true);
   function clear(){keys.clear();jumpQueued=false;drag=null;}
-  window.addEventListener("blur",clear);view.addEventListener("blur",clear);
+  window.addEventListener("blur",clear);
+  document.addEventListener("focusout",e=>{if(e.relatedTarget===null)clear();});
   document.addEventListener("visibilitychange",()=>{if(document.hidden)clear();});
   view.addEventListener("pointerdown",e=>{
     if(e.target.closest("button"))return;
     if(e.button!==0)return;
-    view.focus({preventScroll:true});drag={x:e.clientX,y:e.clientY,id:e.pointerId};view.setPointerCapture(e.pointerId);
+    const wasFocused=document.activeElement===view;
+    focusGame();drag={x:e.clientX,y:e.clientY,id:e.pointerId,startX:e.clientX,startY:e.clientY,moved:false,wasFocused};view.setPointerCapture(e.pointerId);
+    if(!wasFocused)report("Keyboard active — Space / Q / E / 1–4");
   });
   view.addEventListener("pointermove",e=>{
     if(!drag||drag.id!==e.pointerId)return;
+    if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>5)drag.moved=true;
     yaw-=(e.clientX-drag.x)*.005;pitch-=(e.clientY-drag.y)*.005;drag.x=e.clientX;drag.y=e.clientY;
   });
-  for(const event of ["pointerup","pointercancel","lostpointercapture"])view.addEventListener(event,e=>{if(drag?.id===e.pointerId)drag=null;});
+  view.addEventListener("pointerup",e=>{
+    if(drag?.id!==e.pointerId)return;
+    const click=drag.wasFocused&&!drag.moved;
+    drag=null;if(click)edit("mine");
+  });
+  for(const event of ["pointercancel","lostpointercapture"])view.addEventListener(event,e=>{if(drag?.id===e.pointerId)drag=null;});
+  view.addEventListener("contextmenu",e=>{
+    if(e.target.closest("button"))return;
+    e.preventDefault();focusGame();edit("place");
+  });
   for(const b of document.querySelectorAll("[data-key]")){
     const k=b.dataset.key;
-    b.addEventListener("pointerdown",e=>{e.preventDefault();view.focus({preventScroll:true});b.setPointerCapture(e.pointerId);if(k===" ")jumpQueued=true;keys.add(k);});
+    b.addEventListener("pointerdown",e=>{e.preventDefault();view.focus({preventScroll:true});b.setPointerCapture(e.pointerId);keys.add(k);});
     for(const event of ["pointerup","pointercancel","lostpointercapture"])b.addEventListener(event,()=>keys.delete(k));
-    b.addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();if(k===" "&&!e.repeat)jumpQueued=true;keys.add(k);}});
+    b.addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();keys.add(k);}});
     b.addEventListener("keyup",e=>{if(e.key===" "||e.key==="Enter")keys.delete(k);});
     b.addEventListener("blur",()=>keys.delete(k));
   }
@@ -101,7 +132,9 @@ function startWorld(){
     pitch+=(Number(keys.has("arrowup"))-Number(keys.has("arrowdown")))*1.5*dt;
     pitch=Math.max(-1.45,Math.min(1.45,pitch));
     while(acc>=fixed){
+      const requested=jumpQueued,grounded=player.grounded;
       stepPlayer(world,player,{forward:Number(keys.has("w"))-Number(keys.has("s")),right:Number(keys.has("d"))-Number(keys.has("a")),yaw,jump:jumpQueued},fixed);
+      if(requested)report(player.vy>0&&grounded?"Jumped":"Jump unavailable while airborne");
       jumpQueued=false;acc-=fixed;
     }
     camera.position.set(player.x,player.y+EYE,player.z);camera.rotation.set(pitch,yaw,0);camera.updateMatrixWorld();
@@ -111,6 +144,6 @@ function startWorld(){
     if(msg!==lastStatus){status.textContent=msg;lastStatus=msg;}
     renderer.render(scene,camera);requestAnimationFrame(frame);
   }
-  camera.position.set(player.x,player.y+EYE,player.z);camera.rotation.set(pitch,yaw,0);
+  camera.position.set(player.x,player.y+EYE,player.z);camera.rotation.set(pitch,yaw,0);camera.updateMatrixWorld();
   requestAnimationFrame(frame);
 }

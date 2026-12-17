@@ -7,18 +7,19 @@ body.fullscreen main{height:100dvh}body.fullscreen #world{height:auto;min-height
 #world:focus-visible{outline:2px solid #e9e8a5;outline-offset:-2px}canvas{display:block;width:100%;height:100%}
 header{position:absolute;top:12px;left:12px;pointer-events:none;text-shadow:0 2px 6px #172023}h1{font-size:19px;letter-spacing:.21em;margin:0}p{margin:3px 0}
 #status{position:absolute;bottom:8px;left:8px;right:8px;background:#14211fb8;padding:5px 8px;border-radius:5px;pointer-events:none;font-size:11px}
+#feedback{position:absolute;bottom:30px;left:8px;right:8px;font-size:11px;color:#fff4c9;text-shadow:0 1px 4px #000;background:#14211fa0;padding:4px 8px;border-radius:4px;pointer-events:none}
 #crosshair{position:absolute;left:50%;top:50%;width:15px;height:15px;transform:translate(-50%,-50%);pointer-events:none}
 #crosshair:before,#crosshair:after{content:"";position:absolute;background:white;box-shadow:0 0 2px #222}#crosshair:before{width:15px;height:2px;top:6px}#crosshair:after{width:2px;height:15px;left:6px}
 nav{display:flex;gap:4px;flex-wrap:wrap;padding:6px 8px;align-items:center}button{font:inherit;background:#253b3e;color:#fff;border:1px solid #54716d;border-radius:5px;padding:6px 9px;touch-action:none}button:focus-visible{outline:2px solid #e9e8a5}button[aria-pressed=true]{border-color:#e9e8a5;background:#506345}button:disabled{opacity:.5}
 #materials{border-top:1px solid #3c5148}#fullscreen{position:absolute;right:9px;top:9px;z-index:2}
 .help{font-size:11px;padding:0 8px 6px;color:#d1dfd0}
 </style></head><body><main>
-<section id="world" tabindex="0" aria-label="NOWHERE 3D world">
-<header><h1>NOWHERE</h1><p>Explore. Mine. Build.</p></header><button id="fullscreen" disabled>Fullscreen</button><div id="crosshair"></div>
-<div id="status" role="status">Connecting to the AI host...</div>
-</section>
 <nav aria-label="Movement and editing">
-<button data-key="a" aria-label="Move left">A</button><button data-key="w" aria-label="Move forward">W</button><button data-key="s" aria-label="Move backward">S</button><button data-key="d" aria-label="Move right">D</button><button data-key="arrowleft" aria-label="Turn left">↶</button><button data-key="arrowright" aria-label="Turn right">↷</button><button data-key=" " aria-label="Jump">Jump</button><button id="mine">Mine (Q)</button><button id="place">Place (E)</button>
+<button data-key="a" aria-label="Move left">A</button><button data-key="w" aria-label="Move forward">W</button><button data-key="s" aria-label="Move backward">S</button><button data-key="d" aria-label="Move right">D</button><button data-key="arrowleft" aria-label="Turn left">↶</button><button data-key="arrowright" aria-label="Turn right">↷</button><button id="jump" aria-label="Jump">Jump (Space)</button><button id="mine">Mine (Q)</button><button id="place">Place (E)</button>
 </nav><nav id="materials" aria-label="Creative building materials"></nav>
-<p class="help">Drag or use arrows to look · Aim at a block · 1–4 select material · Creative mode · Edits reset on reopen</p>
+<section id="world" tabindex="0" aria-label="NOWHERE 3D world">
+<header><h1>NOWHERE</h1><small>NOWHERE v0.2.1</small><p>Explore. Mine. Build.</p></header><button id="fullscreen" disabled>Fullscreen</button><div id="crosshair"></div>
+<div id="status" role="status">Connecting to the AI host...</div><div id="feedback" role="status">Click the world or use the controls</div>
+</section>
+<p class="help">Click world to focus · Drag to look · Q / left click mines · E / right click places · 1–4 selects · Edits reset on reopen</p>
 </main><!-- WORLD_BUNDLE --></body></html>
